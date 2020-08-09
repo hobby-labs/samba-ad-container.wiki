@@ -51,4 +51,16 @@ If you have additional configuration files like including from smb.conf, you als
 Additionally, if you have files that are sharing as file server, you have to also backup them.
 Please let me skip the details of the instructions.
 
-After this operation, assuming that the **pdc01 had broken for some reason**.
+After this operation, assuming that the **pdc01 had broken for some reasons**.
+
+## Restore
+You have to restore data as temporary AD if you want to restore data to the new host named **pdc01** same as old one finally.
+
+TODO: I should write that how to prepare base tmppdc, pdc01 and bdc01 first.
+
+```
+hpdc~# docker docker cp samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 tmppdc:/var/tmp
+hpdc~# samba-tool domain backup restore \
+           --backup-file=/var/tmp/samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 \
+           --newservername=tmppdc --targetdir=/var/lib/sambatmp
+```
