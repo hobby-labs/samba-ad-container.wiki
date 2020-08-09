@@ -29,3 +29,14 @@ We have to restore temporary server first if you want to restore to the host tha
   * Once all the original DCs have joined the restored domain, you can remove the temporary DC (i.e. using 'samba-tool domain demote'). Your network of DCs should now be exactly the same as it was previously (except hopefully now in a valid working state!).
 
 [Back up and Restoring a Samba AD DC](https://wiki.samba.org/index.php/Back_up_and_Restoring_a_Samba_AD_DC)
+
+## Backup instructions
+Online backup will backup all domain data and configs, but not replication information.
+Get backup data from pdc01.
+
+```
+hpdc~ # # "secret" is a password of the Administrator
+hpdc~ # docker exec -ti pdc01 samba-tool domain backup online --targetdir=/var/tmp --server=192.168.1.71 -UAdministrator%secret
+hpdc~ # docker cp pdc01:/var/tmp/samba-backup-* .
+hpdc~ # docker exec -ti pdc01 rm -f /var/tmp/samba-backup-*
+```
