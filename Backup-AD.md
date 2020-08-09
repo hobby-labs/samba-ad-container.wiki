@@ -17,6 +17,8 @@ We have to backup data from some nodes like below.
 ## Restore strategies
 We have to restore temporary server first if you want to restore to the host that has same name due to some limitations of Samba.
 
+![Construction of AD](https://github.com/hobby-labs/samba-ad-container/blob/master/document/image/0001_BackupAD_0003.svg?raw=true)
+
 * There are some annoyances
   * Having to use a different directory to the default installation location.
   * Having to specify a different DC server-name to what was previously in your network.
