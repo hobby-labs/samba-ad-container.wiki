@@ -21,8 +21,8 @@ We have to restore temporary server first if you want to restore to the host tha
   * Having to use a different directory to the default installation location.
   * Having to specify a different DC server-name to what was previously in your network.
 
-- To minimize these annoyances, these method we can use.
-* Restore the backup-file onto the temporary DC and start Samba.
+* To minimize these annoyances, these method we can use.
+  * Restore the backup-file onto the temporary DC and start Samba.
   * Rejoin the original DCs to the temporary DC one at a time. You can re-use the same server-name and default installation location during the join.
   * Once all the original DCs have joined the restored domain, you can remove the temporary DC (i.e. using 'samba-tool domain demote'). Your network of DCs should now be exactly the same as it was previously (except hopefully now in a valid working state!).
 
