@@ -13,3 +13,17 @@ We have to backup data from some nodes like below.
 - Backup configs of bdc01
 
 ![Construction of AD](https://github.com/hobby-labs/samba-ad-container/blob/master/document/image/0001_BackupAD_0002.svg?raw=true)
+
+## Restore strategies
+We have to restore temporary server first if you want to restore to the host that has same name due to some limitations of Samba.
+
+* There are some annoyances
+  * Having to use a different directory to the default installation location.
+  * Having to specify a different DC server-name to what was previously in your network.
+
+- To minimize these annoyances, these method we can use.
+* Restore the backup-file onto the temporary DC and start Samba.
+  * Rejoin the original DCs to the temporary DC one at a time. You can re-use the same server-name and default installation location during the join.
+  * Once all the original DCs have joined the restored domain, you can remove the temporary DC (i.e. using 'samba-tool domain demote'). Your network of DCs should now be exactly the same as it was previously (except hopefully now in a valid working state!).
+
+[Back up and Restoring a Samba AD DC](https://wiki.samba.org/index.php/Back_up_and_Restoring_a_Samba_AD_DC)
