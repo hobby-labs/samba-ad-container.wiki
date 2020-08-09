@@ -11,3 +11,5 @@ Backup AD(secondary DC) is enough to backup only configuratrion files becuase da
 We have to backup data from some nodes like below.
 - Backup data that contains data and configs of pdc01
 - Backup configs of bdc01
+
+![Construction of AD](https://github.com/hobby-labs/samba-ad-container/blob/master/document/image/0001_BackupAD_0002.svg?raw=true)
