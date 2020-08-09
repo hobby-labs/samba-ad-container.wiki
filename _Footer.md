@@ -1,1 +1,1 @@
-@hobby-labs/samba-ad-containerFooter
+[@hobby-labs/samba-ad-container](https://github.com/hobby-labs/samba-ad-container)
