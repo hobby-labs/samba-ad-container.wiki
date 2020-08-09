@@ -71,6 +71,7 @@ hpdc~# samba -s /var/tmp/sambapdc/etc/smb.conf
 
 ```
 hpdc~# docker exec -ti pdc01 samba-tool domain join corp.mysite.example.com DC -U Administrator%secret
+hpdc~# docker exec -ti pdc01 /usr/sbin/samba
 ```
 
 ### Move roles
@@ -101,8 +102,12 @@ After move roles to **pdc01**, you can demote **temppdc**.
 hpdc~# docker exec -ti tmppdc samba-tool domain demote --configfile /var/lib/sambatmp/etc/smb.conf -U Administrator%secret
 ```
 
-## Start samba as primary AD
-Then you can run samba on **pdc01** as primary AD.
+## Join bdc01
+You can join **bdc01** to **pdc01** as secondary DC.
 
-
+```
+hbdc~# docker exec -ti bdc01 samba-tool domain join corp.mysite.example.com DC -U Administrator%secret
+hbdc~# # Restore smb.conf and other configurations if you backuped them.
+hbdc~# docker exec -ti bdc01 /usr/sbin/samba
+```
 
