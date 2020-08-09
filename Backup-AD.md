@@ -50,3 +50,5 @@ hbdc~ # docker cp bdc01:/etc/samba/smb.conf .
 If you have additional configuration files like including from smb.conf, you also have to backup them.
 Additionally, if you have files that are sharing as file server, you have to also backup them.
 Please let me skip the details of the instructions.
+
+After this operation, assuming that the **pdc01 had broken for some reason**.
