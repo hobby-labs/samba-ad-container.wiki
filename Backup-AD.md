@@ -34,9 +34,19 @@ We have to restore temporary server first if you want to restore to the host tha
 Online backup will backup all domain data and configs, but not replication information.
 Get backup data from pdc01.
 
+- Backup the pdc01 resources
 ```
 hpdc~ # # "secret" is a password of the Administrator
 hpdc~ # docker exec -ti pdc01 samba-tool domain backup online --targetdir=/var/tmp --server=192.168.1.71 -UAdministrator%secret
 hpdc~ # docker cp pdc01:/var/tmp/samba-backup-* .
 hpdc~ # docker exec -ti pdc01 rm -f /var/tmp/samba-backup-*
 ```
+
+- Backup the bdc01 resources
+```
+hbdc~ # docker cp bdc01:/etc/samba/smb.conf .
+```
+
+If you have additional configuration files like including from smb.conf, you also have to backup them.
+Additionally, if you have files that are sharing as file server, you have to also backup them.
+Please let me skip the details of the instructions.
