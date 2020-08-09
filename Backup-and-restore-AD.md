@@ -93,3 +93,10 @@ InfrastructureMasterRole owner: CN=NTDS Settings,CN=PDC01,CN=Servers,CN=Default-
 ......
 ```
 
+## Domain demote
+After move roles to **pdc01**, you can demote **temppdc**.
+
+```
+hpdc~# docker exec -ti tmppdc samba-tool domain demote --configfile /var/lib/sambatmp/etc/smb.conf -U Administrator%secret
+```
+
