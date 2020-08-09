@@ -59,8 +59,15 @@ You have to restore data as temporary AD if you want to restore data to the new 
 TODO: I should write that how to prepare base tmppdc, pdc01 and bdc01 first.
 
 ```
-hpdc~# docker docker cp samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 tmppdc:/var/tmp
+hpdc~# docker cp samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 tmppdc:/var/tmp
 hpdc~# samba-tool domain backup restore \
            --backup-file=/var/tmp/samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 \
            --newservername=tmppdc --targetdir=/var/lib/sambatmp
+```
+
+## Join
+**pdc01** join the domain on the **tmppdc**.
+
+```
+hpdc~# docker exec -ti pdc01 samba-tool domain join corp.mysite.example.com DC -U Administrator%secret
 ```
