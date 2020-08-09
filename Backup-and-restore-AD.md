@@ -53,7 +53,7 @@ Please let me skip the details of the instructions.
 
 After this operation, assuming that the **pdc01 had broken for some reasons**.
 
-## Restore
+# Restore AD
 You have to restore data as temporary AD if you want to restore data to the new host named **pdc01** same as old one finally.
 
 TODO: I should write that how to prepare base tmppdc, pdc01 and bdc01 first.
