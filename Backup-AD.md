@@ -71,3 +71,25 @@ hpdc~# samba-tool domain backup restore \
 ```
 hpdc~# docker exec -ti pdc01 samba-tool domain join corp.mysite.example.com DC -U Administrator%secret
 ```
+
+### Move roles
+To restore original host name completely, current primary AD have to transfer roles to target DC that will be new AD first.
+Show current roles on primary AD.
+
+```
+hpdc~# docker exec -ti pdc01 samba-tool fsmo show 2> /dev/null
+SchemaMasterRole owner: CN=NTDS Settings,CN=TMPPDC,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=mysite,DC=example,DC=com
+InfrastructureMasterRole owner: CN=NTDS Settings,CN=TMPPDC,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=mysite,DC=example,DC=com
+......
+```
+
+Move roles to pdc01.
+
+```
+hpdc~# docker exec -ti pdc01 samba-tool fsmo transfer --role=all -U Administrator%secret
+hpdc~# docker exec -ti pdc01 samba-tool fsmo show 2> /dev/null
+SchemaMasterRole owner: CN=NTDS Settings,CN=PDC01,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=mysite,DC=example,DC=com
+InfrastructureMasterRole owner: CN=NTDS Settings,CN=PDC01,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=mysite,DC=example,DC=com
+......
+```
+
