@@ -63,6 +63,7 @@ hpdc~# docker cp samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS
 hpdc~# samba-tool domain backup restore \
            --backup-file=/var/tmp/samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSSS.tar.bz2 \
            --newservername=tmppdc --targetdir=/var/lib/sambatmp
+hpdc~# samba -s /var/tmp/sambapdc/etc/smb.conf
 ```
 
 ## Join
@@ -99,4 +100,9 @@ After move roles to **pdc01**, you can demote **temppdc**.
 ```
 hpdc~# docker exec -ti tmppdc samba-tool domain demote --configfile /var/lib/sambatmp/etc/smb.conf -U Administrator%secret
 ```
+
+## Start samba as primary AD
+Then you can run samba on **pdc01** as primary AD.
+
+
 
