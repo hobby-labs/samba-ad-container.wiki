@@ -10,11 +10,14 @@ This command will change the password of `${user_name}` on Samba in `${container
 # docker exec -ti ${container_name} samba-tool user setpassword ${user_name} --newpassword="NEWPass" -U Administrator%{password}
 ```
 
-## Add a group
-```
-# samba-tool group add ${group_name} -U Administrator%{password}
-```
+## Add/Delete groups, users etc
+There is a nice document in the Samba Wiki about it.
+- [User and Group management](https://wiki.samba.org/index.php/User_and_Group_management)
 
+You can specify additional attributes like `--uid-number`, `--home-directory` etc when you run the command `samba-tool user create`.
+- [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
+
+## Add additional attributes to a group
 If you want to add other attributes, gidNumber and displayName for example, you can run ldapmodify after the group has added.
 
 ```
@@ -29,14 +32,7 @@ displayName: ${displayName}
 EOF
 ```
 
-## Add a user
-```
-# samba-tool user create ${user_name} ${user_password}
-```
-
-You can specify additional attributes like `--uid-number`, `--home-directory` etc.
-- [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
-
+## Add additional attributes to a user
 If you want to add some other attributes that samba-tool does not provide options, you can add them by ldapmodify like below.
 
 ```
