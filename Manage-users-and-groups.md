@@ -18,7 +18,7 @@ If you want to add other attributes, gidNumber and displayName for example, you 
 Put values at any ${name_of_val} on your own.
 
 ```
-# ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
+# docker exec -ti ${container_name} ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
 dn: CN=${group_name},CN=Users,DC=corp,DC=mysite,DC=example,DC=com
 changetype: modify
 add: gidNumber
