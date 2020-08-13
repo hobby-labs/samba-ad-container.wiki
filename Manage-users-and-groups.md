@@ -1,5 +1,6 @@
 # Manage users
 This page describes how to manage users and groups from the host of the container.
+Replace any ${name_of_val} that appears in several command or explanations.
 
 ## Change user's password
 Run the command like below if you want to change user's password.
@@ -15,7 +16,6 @@ This command will change the password of `${user_name}` on Samba in `${container
 ```
 
 If you want to add other attributes, gidNumber and displayName for example, you can run ldapmodify after the group has added.
-Put values at any ${name_of_val} on your own.
 
 ```
 # docker exec -ti ${container_name} ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
@@ -30,4 +30,6 @@ EOF
 ```
 
 ## Add a user
-
+```
+# samba-tool user create ${user_name} ${user_password}
+```
