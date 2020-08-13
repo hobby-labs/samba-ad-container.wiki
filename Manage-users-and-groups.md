@@ -14,7 +14,7 @@ This command will change the password of `${user_name}` on Samba in `${container
 There is a nice document in the Samba Wiki about it.
 - [User and Group management](https://wiki.samba.org/index.php/User_and_Group_management)
 
-You can specify additional attributes like `--uid-number`, `--home-directory` etc when you run the command `samba-tool user create`.
+`samba-tool user create` provides options like `--uid-number`, `--home-directory` etc to add attributes.
 - [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
 
 ## Add additional attributes to a group
