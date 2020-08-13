@@ -51,7 +51,15 @@ msDS-PhoneticDisplayName: ${msDS_PhoneticDisplayName}
 EOF
 ```
 
+## List all groups
+```
+samba-tool group list
+```
+
+## List all users
+```
+samba-tool user list
+```
+
 # Other References
 https://www.samba.org/samba/docs/current/man-html/samba-tool.8.html
-
-
