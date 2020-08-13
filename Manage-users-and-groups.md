@@ -54,6 +54,11 @@ msDS-PhoneticDisplayName: ${msDS_PhoneticDisplayName}
 EOF
 ```
 
+## Add a user to a group
+```
+# samba-tool group addmembers ${group_name} ${user_name}
+```
+
 # References
 
 https://wiki.samba.org/index.php/Adding_users_with_samba_tool
