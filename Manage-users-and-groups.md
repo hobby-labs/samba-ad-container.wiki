@@ -33,3 +33,14 @@ EOF
 ```
 # samba-tool user create ${user_name} ${user_password}
 ```
+
+You can specify additional attributes like `--uid-number`, `--home-directory` etc.
+- [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
+
+
+
+# References
+
+https://wiki.samba.org/index.php/Adding_users_with_samba_tool
+
+
