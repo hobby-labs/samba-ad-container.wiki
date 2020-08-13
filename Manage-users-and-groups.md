@@ -1,6 +1,7 @@
 # Manage users
 This page describes how to manage users and groups from the host of the container.
 Replace any ${name_of_val} that appears in several command or explanations.
+And this explanations assumes that you created domain component as `DC=corp,DC=mysite,DC=example,DC=com`.
 
 ## Change user's password
 Run the command like below if you want to change user's password.
@@ -50,13 +51,7 @@ msDS-PhoneticDisplayName: ${msDS_PhoneticDisplayName}
 EOF
 ```
 
-## Add a user to a group
-```
-# samba-tool group addmembers ${group_name} ${user_name}
-```
-
 # References
-
 https://wiki.samba.org/index.php/Adding_users_with_samba_tool
 
 
