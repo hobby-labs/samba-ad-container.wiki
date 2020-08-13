@@ -6,10 +6,28 @@ Run the command like below if you want to change user's password.
 This command will change the password of `${user_name}` on Samba in `${container_name}` by the right of the user `Administrator`.
 
 ```
-docker exec -ti ${container_name} samba-tool user setpassword ${user_name} --newpassword="NEWPass" -U Administrator
+# docker exec -ti ${container_name} samba-tool user setpassword ${user_name} --newpassword="NEWPass" -U Administrator%{password}
 ```
 
 ## Add a group
 ```
-docker exec -ti ${container_name} samba-tool user setpassword ${user_name} --newpassword="NEWPass" -U Administrator
+# samba-tool group add ${group_name} -U Administrator%{password}
 ```
+
+If you want to add other attributes, gidNumber and displayName for example, you can run ldapmodify after the group has added.
+Put values at any ${name_of_val} on your own.
+
+```
+# ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
+dn: CN=${group_name},CN=Users,DC=corp,DC=mysite,DC=example,DC=com
+changetype: modify
+add: gidNumber
+gidNumber: ${gidNumber}
+-
+add: displayName
+displayName: ${displayName}
+EOF
+```
+
+## Add a user
+
