@@ -37,7 +37,22 @@ EOF
 You can specify additional attributes like `--uid-number`, `--home-directory` etc.
 - [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
 
+If you want to add some other attributes that samba-tool does not provide options, you can add them by ldapmodify like below.
 
+```
+# ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w "${password}" << EOF
+dn: CN=${user_name},CN=Users,DC=corp,DC=mysite,DC=example,DC=com
+changetype: modify
+add: employeeType
+employeeType: ${employeeType}
+-
+add: employeeNumber
+employeeNumber: ${employeeNumber}
+-
+add: msDS-PhoneticDisplayName
+msDS-PhoneticDisplayName: ${msDS_PhoneticDisplayName}
+EOF
+```
 
 # References
 
