@@ -51,7 +51,7 @@ msDS-PhoneticDisplayName: ${msDS_PhoneticDisplayName}
 EOF
 ```
 
-# References
-https://wiki.samba.org/index.php/Adding_users_with_samba_tool
+# Other References
+https://www.samba.org/samba/docs/current/man-html/samba-tool.8.html
 
 
