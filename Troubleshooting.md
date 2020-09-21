@@ -15,6 +15,6 @@ ERROR(<class 'IndexError'>): uncaught exception - list index out of range
 You can create (then remove) a temporary user to avoid this error.
 
 ```
-$ samba-tool user create __dummy__ p@ssword0 -U Administrator%p@ssword0
-$ samba-tool user delete __dummy__ -U Administrator%p@ssword0
+$ samba-tool user create __dummy__ user_secret -U Administrator%admin_secret
+$ samba-tool user delete __dummy__ -U Administrator%admin_secret
 ```
