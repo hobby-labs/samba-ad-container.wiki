@@ -33,6 +33,11 @@ $ docker run --name bdc01 --hostname bdc01 \
     -d hobbylabs/samba-ad-container:develop
 ```
 
+###  (1-3) Windows10 can join to the domain
+* Log in to the Windows10
+* Set DNS 192.168.1.71
+* Join a domain...
+
 ### (2-1) Primary dc can restore from the file
 ```
 $ docker run --name rpdc --hostname rpdc \
