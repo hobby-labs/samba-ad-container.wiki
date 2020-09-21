@@ -6,6 +6,8 @@
 - [ ] (2-2) Another primary dc can restore from the primary dc(2-1)
 - [ ] (2-3) Another DC can join to domain(2-2)
 - [ ] (2-4) Windows10 can join to the domain
+- [ ] (3-1) Re-backup data from new restored DC
+- [ ] (2-4) Re-restore PDC
 
 ## Procedures
 ###  (1-1) Primary dc can start
@@ -108,7 +110,7 @@ $ docker rm rpdc
 ### (2-5) Windows10 can join to the domain
 -> OK
 
-### (3-1) Backup data from new restored DC
+### (3-1) Re-backup data from new restored DC
 First create and delete a dummy user to avoid error below.
 https://www.rough-and-cheap.jp/mediawiki/Samba_AD_DC%E3%81%AE%E3%83%90%E3%83%83%E3%82%AF%E3%82%A2%E3%83%83%E3%83%97%E3%81%A8%E3%83%AA%E3%82%B9%E3%83%88%E3%82%A2
 
