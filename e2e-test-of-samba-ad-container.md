@@ -1,0 +1,154 @@
+## Check list
+- [] (1-1) samba-tool can search users and groups from 
+- [] (1-2) Another DC can join to the domain
+- [] (1-3) Windows10 can join to the domain
+- [] (2-1) Primary dc can restore from the file
+- [] (2-2) Another primary dc can restore from the primary dc(2-1)
+- [] (2-3) Another DC can join to domain(2-2)
+- [] (2-4) Windows10 can join to the domain
+
+## Procedures
+###  (1-1) Primary dc can start
+
+```
+$ docker run --name pdc01 --hostname pdc01 \
+    -e DC_TYPE="PRIMARY_DC" \
+    -e DOMAIN_FQDN="corp.mysite.example.com" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.71 \
+    --dns 192.168.1.71 \
+    -d hobbylabs/samba-ad-container:develop
+```
+
+###  (1-2) Another secondary DC can join to the domain
+
+```
+$ docker run --name bdc01 --hostname bdc01 \
+    -e DC_TYPE="SECONDARY_DC" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.72 \
+    --dns 192.168.1.71 \
+    -d hobbylabs/samba-ad-container:develop
+```
+
+### (2-1) Primary dc can restore from the file
+```
+$ docker run --name rpdc --hostname rpdc \
+    -e DC_TYPE="PRIMARY_DC" \
+    -e RESTORE_FROM="BACKUP_FILE" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.73 \
+    --dns 192.168.1.73 \
+    --volume ${PWD}/example/backup:/backup \
+    -ti hobbylabs/samba-ad-container:develop
+```
+
+List users and groups.
+```
+$ samba-tool user list --config /var/lib/restored_samba/etc/smb.conf
+Administrator
+taro-suzuki
+Guest
+krbtgt
+
+$ samba-tool group list -s /var/lib/restored_samba/etc/smb.conf
+Backup Operators
+Domain Admins
+Domain Controllers
+......
+```
+
+### (2-2) Another primary dc can restore from the primary dc(2-1)
+```
+$ docker run --name pdc01 --hostname pdc01 \
+    -e DC_TYPE="PRIMARY_DC" \
+    -e RESTORE_FROM="JOINING_DOMAIN" \
+    -e DOMAIN_FQDN="corp.mysite.example.com" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.71 \
+    --dns 192.168.1.71 \
+    --dns 192.168.1.73 \
+    -ti hobbylabs/samba-ad-container:develop
+```
+
+Then run `samba-tool domain demote` to avoid known error.
+TODO: This feature will be implemented in the future.
+
+```
+$ samba-tool domain demote --remove-other-dead-server=rpdc -U Administrator%p@ssword0
+```
+
+### (2-3) Another DC can join to domain(2-2)
+```
+$ docker run --name bdc01 --hostname bdc01 \
+    -e DC_TYPE="SECONDARY_DC" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.72 \
+    --dns 192.168.1.71 \
+    -ti hobbylabs/samba-ad-container:develop
+```
+
+### (2-4) Stop `rpdc`
+Run the command like below from another terminal.
+```
+$ docker stop rpdc
+$ docker rm rpdc
+```
+
+### (2-5) Windows10 can join to the domain
+-> OK
+
+### (3-1) Backup data from new restored DC
+First create and delete a dummy user to avoid error below.
+https://www.rough-and-cheap.jp/mediawiki/Samba_AD_DC%E3%81%AE%E3%83%90%E3%83%83%E3%82%AF%E3%82%A2%E3%83%83%E3%83%97%E3%81%A8%E3%83%AA%E3%82%B9%E3%83%88%E3%82%A2
+
+```
+samba-tool domain backup offline --targetdir=/home/ubuntu/backup<ldb result>
+ERROR(<type 'exceptions.IndexError'>): uncaught exception - list index out of range
+  File "/usr/local/samba/lib/python2.7/site-packages/samba/netcmd/__init__.py", line 184, in _run
+    return self.run(*args, **kwargs)
+  File "/usr/local/samba/lib/python2.7/site-packages/samba/netcmd/domain_backup.py", line 941, in run
+    sid = get_sid_for_restore(samdb)
+  File "/usr/local/samba/lib/python2.7/site-packages/samba/netcmd/domain_backup.py", line 80, in get_sid_for_restore
+    rid = int(res[0].get('rIDNextRID')[0])
+```
+
+Run `samba-tool` user create then delete it like below.
+
+```
+$ docker exec -ti pdc01 samba-tool user create dummy p@ssword0 -U Administrator%p@ssword0
+$ docker exec -ti pdc01 samba-tool user delete dummy -U Administrator%p@ssword0
+```
+
+Run the backup command.
+
+```
+$ docker exec -ti pdc01 bash -c "mkdir /var/tmp/t && samba-tool domain backup online --targetdir=/var/tmp/t --server=127.0.0.1 -UAdministrator%p@ssword0"
+$ docker cp pdc01:/var/tmp/t/. .
+$ docker exec -ti pdc01 rm -rf /var/tmp/t
+
+$ rm -f ./example/backup/*
+$ cp samba-backup-* ./example/backup/
+```
+
+### (3-2) Re-restore PDC
+
+```
+$ docker stop pdc01
+$ docker rm pdc01
+
+$ docker run --name rpdc --hostname rpdc \
+    -e DC_TYPE="PRIMARY_DC" \
+    -e RESTORE_FROM="BACKUP_FILE" \
+    --network office_network \
+    --privileged \
+    --ip 192.168.1.73 \
+    --dns 192.168.1.73 \
+    --volume ${PWD}/example/backup:/backup \
+    -ti hobbylabs/samba-ad-container:develop
+```
