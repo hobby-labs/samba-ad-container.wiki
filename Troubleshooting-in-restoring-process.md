@@ -1,4 +1,4 @@
-# `samba-tool domain backup online` will fail when you try to backup new restored DC
+## `samba-tool domain backup online` will fail when you try to backup new restored DC
 If you run `samba-tool domain backup online` on the new restored DC, you might show the error like below.
 
 ```
