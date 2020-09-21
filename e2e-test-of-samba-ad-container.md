@@ -1,11 +1,11 @@
 ## Check list
-- [] (1-1) samba-tool can search users and groups from 
-- [] (1-2) Another DC can join to the domain
-- [] (1-3) Windows10 can join to the domain
-- [] (2-1) Primary dc can restore from the file
-- [] (2-2) Another primary dc can restore from the primary dc(2-1)
-- [] (2-3) Another DC can join to domain(2-2)
-- [] (2-4) Windows10 can join to the domain
+- [ ] (1-1) samba-tool can search users and groups from 
+- [ ] (1-2) Another DC can join to the domain
+- [ ] (1-3) Windows10 can join to the domain
+- [ ] (2-1) Primary dc can restore from the file
+- [ ] (2-2) Another primary dc can restore from the primary dc(2-1)
+- [ ] (2-3) Another DC can join to domain(2-2)
+- [ ] (2-4) Windows10 can join to the domain
 
 ## Procedures
 ###  (1-1) Primary dc can start
