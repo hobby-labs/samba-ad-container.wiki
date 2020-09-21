@@ -53,6 +53,7 @@ docker run --name rpdc --hostname rpdc \
     -e DC_TYPE="PRIMARY_DC" \
     -e RESTORE_FROM="BACKUP_FILE" \
     --volume ${PWD}/example/backup:/backup \
+    --volume /var/data/bdc01/etc/samba:/etc/samba \
     ...
     -ti hobbylabs/samba-ad-container
 ```
