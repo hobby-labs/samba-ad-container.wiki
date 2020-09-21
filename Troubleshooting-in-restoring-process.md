@@ -1,0 +1,19 @@
+# `samba-tool domain backup online` will fail when you try to backup new restored DC
+If you run `samba-tool domain backup online` on the new restored DC, you might show the error like below.
+
+```
+ERROR(<class 'IndexError'>): uncaught exception - list index out of range
+  File "/usr/lib/python3/dist-packages/samba/netcmd/__init__.py", line 186, in _run
+    return self.run(*args, **kwargs)
+  File "/usr/lib/python3/dist-packages/samba/netcmd/domain_backup.py", line 258, in run
+    new_sid = get_sid_for_restore(remote_sam)
+  File "/usr/lib/python3/dist-packages/samba/netcmd/domain_backup.py", line 81, in get_sid_for_restore
+    rid = int(res[0].get('rIDNextRID')[0])
+```
+
+You can create (then remove) a temporary user to avoid this error.
+
+```
+$ samba-tool user create __dummy__ p@ssword0 -U Administrator%p@ssword0
+$ samba-tool user delete __dummy__ -U Administrator%p@ssword0
+```
