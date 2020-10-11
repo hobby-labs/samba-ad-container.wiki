@@ -40,6 +40,20 @@ $ docker run --name bdc01 --hostname bdc01 \
 * Set DNS 192.168.1.71
 * Join a domain...
 
+###  (1-4) Backup current data
+Run the command on the container to backup.
+```
+# samba-tool domain backup online --targetdir=/var/tmp/backup --server=127.0.0.1 -UAdministrator%p@ssword0
+# ls -l /var/tmp/backup/
+> samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSS.tar.bz2
+```
+
+Copy the backup file to the host.
+
+```
+$ docker cp pdc01:/var/tmp/backup/samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSS.tar.bz2 ./example/backup
+```
+
 ### (2-1) Primary dc can restore from the file
 ```
 $ docker run --name rpdc --hostname rpdc \
