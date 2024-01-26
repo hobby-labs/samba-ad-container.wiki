@@ -18,10 +18,14 @@ There is a nice document in the Samba Wiki about it.
 `samba-tool user create` provides options like `--uid-number`, `--home-directory` etc to add attributes.
 - [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
 
-An example to create a user.
+An example to create a user for Windows and Unix.
 
 ```
 docker exec -ti pdc01 samba-tool user create taro p@ssw0rd \
+    --rfc2307-from-nss --gecos=taro --uid=taro \
+    --uid-number 1001 \
+    --gid-number 1001 \
+    --home-directory /home/taro \
     --use-username-as-cn --surname="Suzuki" \
     --given-name="Taro" \
     --mail-address=taro@corp.mysite.example.com \
