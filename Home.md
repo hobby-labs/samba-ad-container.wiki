@@ -12,3 +12,6 @@ Here is a site to explain additional instructions.
 
 ## Studies
 - [Strategies of backup and restore AD](https://github.com/hobby-labs/samba-ad-container/wiki/Strategies-of-backup-and-restore-AD)
+
+## Develop
+- [Building an image](https://github.com/hobby-labs/samba-ad-container/wiki/Develop-building-an-image)
