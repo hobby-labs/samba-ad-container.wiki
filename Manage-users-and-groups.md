@@ -18,6 +18,16 @@ There is a nice document in the Samba Wiki about it.
 `samba-tool user create` provides options like `--uid-number`, `--home-directory` etc to add attributes.
 - [Adding users with samba tool](https://wiki.samba.org/index.php/Adding_users_with_samba_tool)
 
+An example to create a user.
+
+```
+docker exec -ti pdc01 samba-tool user create taro p@ssw0rd \
+    --use-username-as-cn --surname="Suzuki" \
+    --given-name="Taro" \
+    --mail-address=taro@corp.mysite.example.com \
+    --company="Foo Company."
+```
+
 ## Add additional attributes to a group
 If you want to add other attributes, gidNumber and displayName for example, you can run ldapmodify after the group has added.
 
