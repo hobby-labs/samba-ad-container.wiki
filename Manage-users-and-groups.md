@@ -39,7 +39,8 @@ There is a nice document in the Samba Wiki about it.
 An example to create a user for Windows and Unix.
 
 ```
-docker exec -ti pdc01 samba-tool user create taro p@ssw0rd \
+ex)
+# samba-tool user create taro p@ssw0rd \
     --rfc2307-from-nss --gecos=taro --uid=taro \
     --uid-number 1001 \
     --gid-number 1001 \
@@ -54,7 +55,8 @@ docker exec -ti pdc01 samba-tool user create taro p@ssw0rd \
 If you want to add other attributes, gidNumber and displayName for example, you can run ldapmodify after the group has added.
 
 ```
-# docker exec -ti ${container_name} ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
+ex)
+# ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w ${password} << EOF
 dn: CN=${group_name},CN=Users,DC=corp,DC=mysite,DC=example,DC=com
 changetype: modify
 add: gidNumber
@@ -69,6 +71,7 @@ EOF
 If you want to add some other attributes that samba-tool does not provide options, you can add them by ldapmodify like below.
 
 ```
+ex)
 # ldapmodify -D "CN=Administrator,CN=Users,DC=corp,DC=mysite,DC=example,DC=com" -w "${password}" << EOF
 dn: CN=${user_name},CN=Users,DC=corp,DC=mysite,DC=example,DC=com
 changetype: modify
