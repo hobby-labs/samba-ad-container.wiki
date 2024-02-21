@@ -26,7 +26,7 @@ This command will change the password of `${user_name}` on Samba in `${container
 
 ```
 ex)
-# samba-tool user setpassword taro-suzuki --newpassword="tarosP@ssw0rd" -U Administrator%P@ssw0rd
+# samba-tool user setpassword taro-suzuki --newpassword="tarosP@ssw0rd" -U Administrator%p@ssword0
 ```
 
 ## Add/Delete groups, users etc
