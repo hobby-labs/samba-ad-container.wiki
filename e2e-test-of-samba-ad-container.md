@@ -1,16 +1,28 @@
-## Check list
-- [ ] (1-1) samba-tool can search users and groups from 
-- [ ] (1-2) Another DC can join to the domain
-- [ ] (1-3) Windows10 can join to the domain
-- [ ] (2-1) Primary dc can restore from the file
-- [ ] (2-2) Another primary dc can restore from the primary dc(2-1)
-- [ ] (2-3) Another DC can join to domain(2-2)
-- [ ] (2-4) Windows10 can join to the domain
-- [ ] (3-1) Re-backup data from new restored DC
-- [ ] (2-4) Re-restore PDC
+# Check list
+- [ ] (1-1) Test primary DC can start
+- [ ] (1-2) Test secondary DC can start and join the domain
+- [ ] (1-3) Test samba-tool can add groups
+- [ ] (1-4) Test samba-tool can add users
+- [ ] (1-5) Test samba-tool can search groups
+- [ ] (1-6) Test samba-tool can search users
+- [ ] (1-7) Test samba-tool can delete groups
+- [ ] (1-8) Test samba-tool can delete users
+- [ ] (1-9) Test Windows can join to the domain
 
-## Procedures
-###  (1-1) Primary dc can start
+- [ ] (2-1) Test primary DC can backup its data
+- [ ] (2-2) Test primary DC can restore its data
+- [ ] (2-3) Test secondary DC can restore its data from primary DC that has restored by the previous test
+- [ ] (2-4) Test secondary DC can join to the domain from primary DC that has restored by the previous test
+- [ ] (2-5) Windows can join to the domain from primary DC that has restored by the previous test
+- [ ] (2-6) Test samba-tool can add groups
+- [ ] (2-7) Test samba-tool can add users
+- [ ] (2-8) Test samba-tool can search groups
+- [ ] (2-9) Test samba-tool can search users
+- [ ] (2-10) Test samba-tool can delete groups
+- [ ] (2-11) Test samba-tool can delete users
+
+# Procedures
+## (1-1) Test primary DC can start
 
 ```
 $ docker run --name pdc01 --hostname pdc01 \
