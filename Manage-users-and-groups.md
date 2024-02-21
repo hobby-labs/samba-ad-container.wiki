@@ -1,7 +1,20 @@
 # Manage users
-This page describes how to manage users and groups from the host of the container.
+This page describes how to manage users and groups.
 Replace any ${name_of_val} that appears in several command or explanations.
 And this explanations assumes that you created domain component as `DC=corp,DC=mysite,DC=example,DC=com`.
+
+## Prerequisites
+Commands in these section assumes that you are in the container already.
+You can log in the container by running the command like below.
+
+```
+$ docker exec -ti ${container_name} bash
+```
+
+```
+ex)
+$ docker exec -ti pdc01 bash
+```
 
 ## Change user's password
 Run the command like below if you want to change user's password.
