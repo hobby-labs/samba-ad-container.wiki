@@ -1,13 +1,13 @@
 # Check list
 - [ ] (1-1) Test primary DC can start
 - [ ] (1-2) Test secondary DC can start and join the domain
-- [ ] (1-3) Test samba-tool can add groups
-- [ ] (1-4) Test samba-tool can add users
-- [ ] (1-5) Test samba-tool can search groups
-- [ ] (1-6) Test samba-tool can search users
-- [ ] (1-7) Test samba-tool can delete groups
-- [ ] (1-8) Test samba-tool can delete users
-- [ ] (1-9) Test Windows can join to the domain
+- [ ] (1-3) Test DC whether it can add groups
+- [ ] (1-4) Test DC whether it can add users
+- [ ] (1-5) Test DC whether it can search groups
+- [ ] (1-6) Test DC whether it can search users
+- [ ] (1-7) Test Windows can join to the domain on DC
+- [ ] (1-8) Test DC whether it can delete groups
+- [ ] (1-9) Test DC whether it can delete users
 
 - [ ] (2-1) Test primary DC can backup its data
 - [ ] (2-2) Test primary DC can restore its data
@@ -22,37 +22,101 @@
 - [ ] (2-11) Test samba-tool can delete users
 
 # Procedures
-## (1-1) Test primary DC can start
+This is a list of procedures for testing.
+Some of variables are assumed like below in my environment.
 
+```
+domain_fqdn="corp.mysite.example.com"
+pdc_ip="192.168.1.71"
+sdc_ip="192.168.1.72"
+docker_network="office_network"
+tag="develop"
+```
+
+In this situation, I built new image to test with the tag `develop`.
+
+```
+$ docker build -t hobbylabs/samba-ad-container:develop ./pdc
+```
+
+## (1-1) Test primary DC can start
+Run the primary DC container.
 ```
 $ docker run --name pdc01 --hostname pdc01 \
     -e DC_TYPE="PRIMARY_DC" \
-    -e DOMAIN_FQDN="corp.mysite.example.com" \
-    --network office_network \
+    -e DOMAIN_FQDN="${domain_fqdn}" \
+    --network ${docker_network} \
     --privileged \
-    --ip 192.168.1.71 \
-    --dns 192.168.1.71 \
-    -d hobbylabs/samba-ad-container:develop
+    --ip ${pdc_ip} \
+    --dns ${pdc_ip} \
+    -d hobbylabs/samba-ad-container:${tag}
 ```
 
-###  (1-2) Another secondary DC can join to the domain
-
+Test the container is running. You should wait and watch a few minutes to the container launch completely.
 ```
-$ docker run --name bdc01 --hostname bdc01 \
+$ docker ps | grep pdc01
+```
+
+Test the container's log whether any serious errors were outputted.
+```
+$ docker logs pdc01
+```
+
+##  (1-2) Test secondary DC can start and join the domain
+Run the secondary DC container.
+```
+$ docker run --name sdc01 --hostname sdc01 \
     -e DC_TYPE="SECONDARY_DC" \
-    --network office_network \
+    --network ${docker_network} \
     --privileged \
-    --ip 192.168.1.72 \
-    --dns 192.168.1.71 \
-    -d hobbylabs/samba-ad-container:develop
+    --ip ${sdc_ip} \
+    --dns ${pdc_ip} \
+    -d hobbylabs/samba-ad-container:${tag}
 ```
 
-###  (1-3) Windows10 can join to the domain
+Test the container is running. You should wait and watch a few minutes to the container launch completely.
+```
+$ docker ps | grep sdc01
+```
+
+Test the container's log whether any serious errors were outputted.
+```
+$ docker logs sdc01
+```
+
+## (1-3) Test DC whether it can add groups
+Login to primary DC with inheriting variables before testing it.
+```
+$ docker exec -e domain_fqdn=${domain_fqdn} \
+    -e pdc_ip=${pdc_ip} -e sdc_ip=${sdc_ip} \
+    -e docker_network=${docker_network} -e tag=${tag} \
+    -ti pdc01 bash
+```
+
+Add new group.
+```
+# # Sed front value of domain FQDN as nis-domain. Ex: "corp.mysite.example.com" -> "corp"
+# samba-tool group add groupname --nis-domain=${domain_fqdn%%.*} --gid-number=1001
+```
+
+```
+# samba-tool user create taro p@ssw0rd \
+    --rfc2307-from-nss --gecos=taro --uid=taro \
+    --uid-number 1001 \
+    --gid-number 1001 \
+    --home-directory /home/taro \
+    --use-username-as-cn --surname="Suzuki" \
+    --given-name="Taro" \
+    --mail-address=taro@${} \
+    --company="Foo Company."
+```
+
+##  (1-3) Windows10 can join to the domain
 * Log in to the Windows10
 * Set DNS 192.168.1.71
 * Join a domain...
 
-###  (1-4) Backup current data
+##  (1-4) Backup current data
 Run the command on the container to backup.
 ```
 # samba-tool domain backup online --targetdir=/var/tmp/backup --server=127.0.0.1 -UAdministrator%p@ssword0
@@ -66,7 +130,7 @@ Copy the backup file to the host.
 $ docker cp pdc01:/var/tmp/backup/samba-backup-corp.mysite.example.com-YYYY-MM-DDThh-mm-ss.SSSSS.tar.bz2 ./example/backup
 ```
 
-### (2-1) Primary dc can restore from the file
+## (2-1) Primary dc can restore from the file
 ```
 $ docker run --name rpdc --hostname rpdc \
     -e DC_TYPE="PRIMARY_DC" \
@@ -94,7 +158,7 @@ Domain Controllers
 ......
 ```
 
-### (2-2) Another primary dc can restore from the primary dc(2-1)
+## (2-2) Another primary dc can restore from the primary dc(2-1)
 ```
 $ docker run --name pdc01 --hostname pdc01 \
     -e DC_TYPE="PRIMARY_DC" \
@@ -115,7 +179,7 @@ TODO: This feature will be implemented in the future.
 $ samba-tool domain demote --remove-other-dead-server=rpdc -U Administrator%p@ssword0
 ```
 
-### (2-3) Another DC can join to domain(2-2)
+## (2-3) Another DC can join to domain(2-2)
 ```
 $ docker run --name bdc01 --hostname bdc01 \
     -e DC_TYPE="SECONDARY_DC" \
@@ -126,17 +190,17 @@ $ docker run --name bdc01 --hostname bdc01 \
     -ti hobbylabs/samba-ad-container:develop
 ```
 
-### (2-4) Stop `rpdc`
+## (2-4) Stop `rpdc`
 Run the command like below from another terminal.
 ```
 $ docker stop rpdc
 $ docker rm rpdc
 ```
 
-### (2-5) Windows10 can join to the domain
+## (2-5) Windows10 can join to the domain
 -> OK
 
-### (3-1) Re-backup data from new restored DC
+## (3-1) Re-backup data from new restored DC
 First create and delete a dummy user to avoid error below.
 https://www.rough-and-cheap.jp/mediawiki/Samba_AD_DC%E3%81%AE%E3%83%90%E3%83%83%E3%82%AF%E3%82%A2%E3%83%83%E3%83%97%E3%81%A8%E3%83%AA%E3%82%B9%E3%83%88%E3%82%A2
 
@@ -169,7 +233,7 @@ $ rm -f ./example/backup/*
 $ cp samba-backup-* ./example/backup/
 ```
 
-### (3-2) Re-restore PDC
+## (3-2) Re-restore PDC
 
 ```
 $ docker stop pdc01
