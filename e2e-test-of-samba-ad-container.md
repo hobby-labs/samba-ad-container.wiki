@@ -1,25 +1,27 @@
 # Check list
 - [ ] (1-1) Test primary DC can start
 - [ ] (1-2) Test secondary DC can start and join the domain
-- [ ] (1-3) Test DC whether it can add groups
-- [ ] (1-4) Test DC whether it can add users
-- [ ] (1-5) Test DC whether it can search groups
-- [ ] (1-6) Test DC whether it can search users
-- [ ] (1-7) Test Windows can join to the domain on DC
-- [ ] (1-8) Test DC whether it can delete groups
-- [ ] (1-9) Test DC whether it can delete users
+
+- [ ] (2-1) Test DC whether it can add groups
+- [ ] (2-2) Test DC whether it can add users
+- [ ] (2-3) Test DC whether it can search groups
+- [ ] (2-4) Test DC whether it can search users
+- [ ] (2-5) Test Windows can join to the domain on DC
+- [ ] (2-6) Test DC whether it can delete users
+- [ ] (2-7) Test DC whether it can delete groups
 
 - [ ] (2-1) Test primary DC can backup its data
 - [ ] (2-2) Test primary DC can restore its data
-- [ ] (2-3) Test secondary DC can restore its data from primary DC that has restored by the previous test
-- [ ] (2-4) Test secondary DC can join to the domain from primary DC that has restored by the previous test
-- [ ] (2-5) Windows can join to the domain from primary DC that has restored by the previous test
-- [ ] (2-6) Test samba-tool can add groups
-- [ ] (2-7) Test samba-tool can add users
-- [ ] (2-8) Test samba-tool can search groups
-- [ ] (2-9) Test samba-tool can search users
-- [ ] (2-10) Test samba-tool can delete groups
-- [ ] (2-11) Test samba-tool can delete users
+- [ ] (3-1) Test secondary DC can restore its data from primary DC that has restored by the previous test
+- [ ] (3-2) Test secondary DC can join to the domain from primary DC that has restored by the previous test
+- [ ] (3-3) Windows can join to the domain from primary DC that has restored by the previous test
+
+- [ ] (4-1) Test samba-tool can add groups
+- [ ] (4-2) Test samba-tool can add users
+- [ ] (4-3) Test samba-tool can search groups
+- [ ] (4-4) Test samba-tool can search users
+- [ ] (4-5) Test samba-tool can delete groups
+- [ ] (4-6) Test samba-tool can delete users
 
 # Procedures
 This is a list of procedures for testing.
@@ -38,6 +40,8 @@ In this situation, I built new image to test with the tag `develop`.
 ```
 $ docker build -t hobbylabs/samba-ad-container:develop ./pdc
 ```
+
+# (1) Create new DC
 
 ## (1-1) Test primary DC can start
 Run the primary DC container.
@@ -84,7 +88,7 @@ Test the container's log whether any serious errors were outputted.
 $ docker logs sdc01
 ```
 
-## (1-3) Test DC whether it can add groups
+# (2) Preparing DC
 Login to primary DC with inheriting variables before testing it.
 ```
 $ docker exec -e domain_fqdn=${domain_fqdn} \
@@ -93,12 +97,16 @@ $ docker exec -e domain_fqdn=${domain_fqdn} \
     -ti pdc01 bash
 ```
 
+## (2-1) Test DC whether it can add groups
 Add new group.
 ```
 # # Sed front value of domain FQDN as nis-domain. Ex: "corp.mysite.example.com" -> "corp"
-# samba-tool group add groupname --nis-domain=${domain_fqdn%%.*} --gid-number=1001
+# samba-tool group add develop --nis-domain=${domain_fqdn%%.*} --gid-number=1001
+# samba-tool group add sales   --nis-domain=${domain_fqdn%%.*} --gid-number=1002
 ```
 
+## (2-2) Test DC whether it can add users
+Add new users.
 ```
 # samba-tool user create taro p@ssw0rd \
     --rfc2307-from-nss --gecos=taro --uid=taro \
@@ -107,14 +115,69 @@ Add new group.
     --home-directory /home/taro \
     --use-username-as-cn --surname="Suzuki" \
     --given-name="Taro" \
-    --mail-address=taro@${} \
+    --mail-address=taro@${domain_fqdn} \
+    --company="Foo Company."
+
+# samba-tool user create jiro p@ssw0rd \
+    --rfc2307-from-nss --gecos=jiro --uid=jiro \
+    --uid-number 1002 \
+    --gid-number 1001 \
+    --home-directory /home/jiro \
+    --use-username-as-cn --surname="Tanaka" \
+    --given-name="Jiro" \
+    --mail-address=jiro@${domain_fqdn} \
+    --company="Foo Company."
+
+# samba-tool user create hanako p@ssw0rd \
+    --rfc2307-from-nss --gecos=hanako --uid=hanako \
+    --uid-number 1003 \
+    --gid-number 1002 \
+    --home-directory /home/hanako \
+    --use-username-as-cn --surname="Kato" \
+    --given-name="Hanako" \
+    --mail-address=hanako@${domain_fqdn} \
+    --company="Foo Company."
+
+# samba-tool user create ryoko p@ssw0rd \
+    --rfc2307-from-nss --gecos=ryoko --uid=ryoko \
+    --uid-number 1004 \
+    --gid-number 1002 \
+    --home-directory /home/ryoko \
+    --use-username-as-cn --surname="Sato" \
+    --given-name="Ryoko" \
+    --mail-address=ryoko@${domain_fqdn} \
     --company="Foo Company."
 ```
 
-##  (1-3) Windows10 can join to the domain
-* Log in to the Windows10
+## (2-3) Test DC whether it can search groups
+A command below can search groups `develop` and `sales`.
+```
+# samba-tool group list
+```
+
+## (2-4) Test DC whether it can search users
+A command below can search users `taro`, `jiro`, `hanako`, `ryoko`.
+```
+# samba-tool user list
+```
+
+## (2-5) Test Windows can join to the domain on DC
+* Log in to the Windows
 * Set DNS 192.168.1.71
 * Join a domain...
+
+## (2-6) Test DC whether it can delete users
+```
+# samba-tool user delete taro
+# samba-tool user delete jiro
+```
+
+## (2-7) Test DC whether it can delete groups
+```
+# samba-tool group delete develop
+```
+
+
 
 ##  (1-4) Backup current data
 Run the command on the container to backup.
