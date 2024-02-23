@@ -39,7 +39,7 @@ tag="develop"
 In this situation, I built new image to test with the tag `develop`.
 
 ```
-$ docker build -t hobbylabs/samba-ad-container:develop ./pdc
+$ docker build -t hobbylabs/samba-ad-container:${tag} ./pdc
 ```
 
 # (1) Create new DC and test
@@ -59,12 +59,24 @@ $ docker run --name pdc01 --hostname pdc01 \
 
 Test the container is running. You should wait and watch a few minutes to the container launch completely.
 ```
-$ docker ps | grep pdc01
+$ docker ps
 ```
 
 Test the container's log whether any serious errors were outputted.
 ```
 $ docker logs pdc01
+```
+
+Test an authentication.
+```
+$ docker exec -ti pdc01 smbclient -L ${pdc_ip} -U Administrator%p@ssword0
+> 
+>         Sharename       Type      Comment
+>         ---------       ----      -------
+>         sysvol          Disk
+>         netlogon        Disk
+>         IPC$            IPC       IPC Service (Samba 4.15.13-Ubuntu)
+> SMB1 disabled -- no workgroup available
 ```
 
 ##  (1-2) Test secondary DC can start and join the domain
@@ -81,13 +93,27 @@ $ docker run --name sdc01 --hostname sdc01 \
 
 Test the container is running. You should wait and watch a few minutes to the container launch completely.
 ```
-$ docker ps | grep sdc01
+$ docker ps
 ```
 
 Test the container's log whether any serious errors were outputted.
 ```
 $ docker logs sdc01
 ```
+
+Test an authentication.
+```
+$ docker exec -ti sdc01 smbclient -L ${sdc_ip} -U Administrator%p@ssword0
+> 
+>         Sharename       Type      Comment
+>         ---------       ----      -------
+>         sysvol          Disk
+>         netlogon        Disk
+>         IPC$            IPC       IPC Service (Samba 4.15.13-Ubuntu)
+> SMB1 disabled -- no workgroup available
+```
+
+## (1-3)
 
 # (2) Preparing DC
 Log in to primary DC with inheriting variables before testing it.
