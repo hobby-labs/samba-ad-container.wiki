@@ -122,6 +122,9 @@ $ docker exec -e domain_fqdn=${domain_fqdn} \
     -e pdc_ip=${pdc_ip} -e sdc_ip=${sdc_ip} \
     -e docker_network=${docker_network} -e tag=${tag} \
     -ti pdc01 bash
+
+# echo "pdc_ip=${pdc_ip}, sdc_ip=${sdc_ip}, docker_network=${docker_network}, tag=${tag}"
+> pdc_ip=...
 ```
 
 ## (2-1) Test DC whether it can add groups
@@ -135,45 +138,43 @@ Add new group.
 ## (2-2) Test DC whether it can add users
 Add new users.
 ```
-# samba-tool user create taro p@ssw0rd \
-    --rfc2307-from-nss --gecos=taro --uid=taro \
-    --uid-number 1001 \
-    --gid-number 1001 \
-    --home-directory /home/taro \
-    --use-username-as-cn --surname="Suzuki" \
-    --given-name="Taro" \
-    --mail-address=taro@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create taro p@ssword1 \
+    --gecos=taro --uid=taro --uid-number 1001 --gid-number 1001 \
+    --home-directory /home/taro --use-username-as-cn --surname="Suzuki" \
+    --given-name="Taro" --mail-address=taro@${domain_fqdn} --company="Foo Company."
 
-# samba-tool user create jiro p@ssw0rd \
-    --rfc2307-from-nss --gecos=jiro --uid=jiro \
-    --uid-number 1002 \
-    --gid-number 1001 \
-    --home-directory /home/jiro \
-    --use-username-as-cn --surname="Tanaka" \
-    --given-name="Jiro" \
-    --mail-address=jiro@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create jiro p@ssword2 \
+    --gecos=jiro --uid=jiro --uid-number 1002 --gid-number 1001 \
+    --home-directory /home/jiro --use-username-as-cn --surname="Tanaka" \
+    --given-name="Jiro" --mail-address=jiro@${domain_fqdn} --company="Foo Company."
 
-# samba-tool user create hanako p@ssw0rd \
-    --rfc2307-from-nss --gecos=hanako --uid=hanako \
-    --uid-number 1003 \
-    --gid-number 1002 \
-    --home-directory /home/hanako \
-    --use-username-as-cn --surname="Kato" \
-    --given-name="Hanako" \
-    --mail-address=hanako@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create hanako p@ssword3 \
+    --gecos=hanako --uid=hanako --uid-number 1003 --gid-number 1002 \
+    --home-directory /home/hanako --use-username-as-cn --surname="Kato" \
+    --given-name="Hanako" --mail-address=hanako@${domain_fqdn} --company="Foo Company."
 
-# samba-tool user create ryoko p@ssw0rd \
-    --rfc2307-from-nss --gecos=ryoko --uid=ryoko \
-    --uid-number 1004 \
-    --gid-number 1002 \
-    --home-directory /home/ryoko \
-    --use-username-as-cn --surname="Sato" \
-    --given-name="Ryoko" \
-    --mail-address=ryoko@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create ryoko p@ssword4 \
+    --gecos=ryoko --uid=ryoko --uid-number 1004 --gid-number 1002 \
+    --home-directory /home/ryoko --use-username-as-cn --surname="Sato" \
+    --given-name="Ryoko" --mail-address=ryoko@${domain_fqdn} --company="Foo Company."
+```
+
+Add new users to groups.
+
+```
+# samba-tool addmembers develop taro
+# samba-tool addmembers develop jiro
+# samba-tool addmembers sales hanako
+# samba-tool addmembers sales ryoko
+```
+
+Test authentications of users.
+
+```
+# smbclient -L ${pdc_ip} -U taro%p@ssword1
+# smbclient -L ${sdc_ip} -U jiro%p@ssword2
+# smbclient -L ${pdc_ip} -U hanako%p@ssword3
+# smbclient -L ${sdc_ip} -U ryoko%p@ssword4
 ```
 
 ## (2-3) Test DC whether it can search groups
@@ -189,9 +190,13 @@ A command below can search users `taro`, `jiro`, `hanako`, `ryoko`.
 ```
 
 ## (2-5) Test Windows can join to the domain
-* Log in to the Windows
+* Log in to the Windows with computer's user
 * Set DNS 192.168.1.71
-* Join a domain...
+* `Settings` -> `System` -> `About` -> Click `Join a domain`
+* Enter the name of domain `corp`
+* Enter account name and password(eg. taro, p@ssword1). Then click OK
+
+
 
 ## (2-6) Test DC whether it can delete users
 ```
@@ -237,39 +242,28 @@ IP of `rpdc` must be different from original `pdc01's`.
 $ docker run --name rpdc --hostname rpdc \
     -e DC_TYPE="PRIMARY_DC" \
     -e RESTORE_FROM="BACKUP_FILE" \
-    --network office_network \
+    --network ${docker_network} \
     --privileged \
     --ip ${rpdc_ip} \
     --dns ${rpdc_ip} \
     --volume ./backup:/backup \
-    -d hobbylabs/samba-ad-container:develop
-```
-
-Login to it.
-```
-$ docker exec -ti rpdc bash
+    -d hobbylabs/samba-ad-container:${tag}
 ```
 
 List users and groups to test.
 ```
-# samba-tool user list --config /var/lib/restored_samba/etc/smb.conf
+$ docker exec -ti rpdc samba-tool user list --config /var/lib/restored_samba/etc/smb.conf
 Administrator
 hanako
 ryoko
 ...
 
-# samba-tool group list -s /var/lib/restored_samba/etc/smb.conf
+$ docker exec -ti rpdc samba-tool group list -s /var/lib/restored_samba/etc/smb.conf
 Backup Operators
 Domain Admins
 Domain Controllers
 sales
 ......
-```
-
-Log out from `rpdc`.
-
-```
-# exit
 ```
 
 Run `pdc01` with same as its previous IP.
@@ -284,11 +278,22 @@ $ docker run --name pdc01 --hostname pdc01 \
     --ip ${pdc_ip} \
     --dns ${pdc_ip} \
     --dns ${rpdc_ip} \
-    -ti hobbylabs/samba-ad-container:develop
+    -d -ti hobbylabs/samba-ad-container:${tag}
+
+$ docker ps
+$ docker logs pdc01
 ```
 
 This container has a feature to demote `rpdc` automatically after new PDC has succeeded in launching.
 You do not have to run `samba-tool domain demote` manually.  
+
+```
+$ # Authentications of taro and jiro will be failed
+$ docker exec -ti pdc01 smbclient -L ${pdc_ip} -U taro%p@ssword1
+$ docker exec -ti pdc01 smbclient -L ${pdc_ip} -U jiro%p@ssword2
+$ docker exec -ti pdc01 smbclient -L ${pdc_ip} -U hanako%p@ssword3
+$ docker exec -ti pdc01 smbclient -L ${pdc_ip} -U ryoko%p@ssword4
+```
 
 ## (4-2) Test secondary DC can restore its data and join a domain from primary DC that has restored by the previous test
 ```
@@ -298,16 +303,25 @@ $ docker run --name sdc01 --hostname sdc01 \
     --privileged \
     --ip ${sdc_ip} \
     --dns ${pdc_ip} \
-    -ti hobbylabs/samba-ad-container:develop
+    -d -ti hobbylabs/samba-ad-container:${tag}
+
+$ docker ps
+$ docker logs sdc01
+
+$ # Authentications of taro and jiro will be failed
+$ docker exec -ti pdc01 smbclient -L ${sdc_ip} -U taro%p@ssword1
+$ docker exec -ti pdc01 smbclient -L ${sdc_ip} -U jiro%p@ssword2
+$ docker exec -ti pdc01 smbclient -L ${sdc_ip} -U hanako%p@ssword3
+$ docker exec -ti pdc01 smbclient -L ${sdc_ip} -U ryoko%p@ssword4
 ```
 
 # (5) Test restored DC
-Log in to primary DC with inheriting variables before testing it.
+Log in to secondary DC with inheriting variables before testing it.
 ```
 $ docker exec -e domain_fqdn=${domain_fqdn} \
     -e pdc_ip=${pdc_ip} -e sdc_ip=${sdc_ip} \
     -e docker_network=${docker_network} -e tag=${tag} \
-    -ti pdc01 bash
+    -ti sdc01 bash
 ```
 
 ## (5-1) Test DC whether it can add groups
@@ -318,25 +332,22 @@ $ docker exec -e domain_fqdn=${domain_fqdn} \
 
 ## (5-2) Test DC whether it can add users
 ```
-# samba-tool user create taro p@ssw0rd \
-    --rfc2307-from-nss --gecos=taro --uid=taro \
-    --uid-number 1001 \
-    --gid-number 1001 \
-    --home-directory /home/taro \
-    --use-username-as-cn --surname="Suzuki" \
-    --given-name="Taro" \
-    --mail-address=taro@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create taro p@ssword1 \
+    --gecos=taro --uid=taro --uid-number 1001 --gid-number 1001 \
+    --home-directory /home/taro --use-username-as-cn --surname="Suzuki" \
+    --given-name="Taro" --mail-address=taro@${domain_fqdn} --company="Foo Company."
 
-# samba-tool user create jiro p@ssw0rd \
-    --rfc2307-from-nss --gecos=jiro --uid=jiro \
-    --uid-number 1002 \
-    --gid-number 1001 \
-    --home-directory /home/jiro \
-    --use-username-as-cn --surname="Tanaka" \
-    --given-name="Jiro" \
-    --mail-address=jiro@${domain_fqdn} \
-    --company="Foo Company."
+# samba-tool user create jiro p@ssword2 \
+    --gecos=jiro --uid=jiro --uid-number 1002 --gid-number 1001 \
+    --home-directory /home/jiro --use-username-as-cn --surname="Tanaka" \
+    --given-name="Jiro" --mail-address=jiro@${domain_fqdn} --company="Foo Company."
+```
+
+```
+# smbclient -L ${pdc_ip} -U taro%p@ssword1
+# smbclient -L ${sdc_ip} -U jiro%p@ssword2
+# smbclient -L ${pdc_ip} -U hanako%p@ssword3
+# smbclient -L ${sdc_ip} -U ryoko%p@ssword4
 ```
 
 ## (5-3) Test DC whether it can search groups
