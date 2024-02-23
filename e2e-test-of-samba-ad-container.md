@@ -6,9 +6,10 @@
 - [ ] (2-2) Test DC whether it can add users
 - [ ] (2-3) Test DC whether it can search groups
 - [ ] (2-4) Test DC whether it can search users
-- [ ] (2-5) Test Windows can join to the domain
-- [ ] (2-6) Test DC whether it can delete users
-- [ ] (2-7) Test DC whether it can delete groups
+- [ ] (2-5) Delegate joining machines to a domain
+- [ ] (2-6) Test Windows can join to the domain
+- [ ] (2-7) Test DC whether it can delete users
+- [ ] (2-8) Test DC whether it can delete groups
 
 - [ ] (3-1) Test primary DC can backup its data
 
@@ -162,10 +163,10 @@ Add new users.
 Add new users to groups.
 
 ```
-# samba-tool addmembers develop taro
-# samba-tool addmembers develop jiro
-# samba-tool addmembers sales hanako
-# samba-tool addmembers sales ryoko
+# samba-tool group addmembers develop taro
+# samba-tool group addmembers develop jiro
+# samba-tool group addmembers sales hanako
+# samba-tool group addmembers sales ryoko
 ```
 
 Test authentications of users.
@@ -189,7 +190,50 @@ A command below can search users `taro`, `jiro`, `hanako`, `ryoko`.
 # samba-tool user list
 ```
 
-## (2-5) Test Windows can join to the domain
+## (2-5) Delegate joining machines to a domain
+By using `Active Directory Users and Computers`.  
+excerpt from [Delegation/Joining Machines to a Domain](https://wiki.samba.org/index.php/Delegation/Joining_Machines_to_a_Domain))  
+```
+* Open the Active Directory Users and Computers (ADUC) console as domain administrator.
+* Create a new group supporters.
+* Right-click to the Computer container and select Delegate control.
+* Click Next.
+* Click Add and select the group supporters and click Next.
+* Select Create a custom task to delegate and click Next.
+* Select Only the following objects in the folder and check Computer objects from the list. Additionally select the options Create selected objects in the folder and Delete selected objects in this folder. Click Next.
+* Select General and Property-specific, select the following permissions from the list.
+* Reset password
+* Read and write account restrictions
+* Read and write DNS host name attributes
+* Validated write to DNS host name
+* Validated write to service principal name
+* Write servicePrincipalName
+* Click Next.
+* Click Finish.
+```
+
+Alternative way, by using PowerShell.  
+excerpt from [How to delegate LDAP permissions to join computers to domain](https://www.sevecek.com/EnglishPages/Lists/Posts/Post.aspx?ID=48))  
+```
+$user = 'gps\SCCM Client Computer Joiners'
+$ou = 'OU=SCCM Test Clients,OU=SCCM,OU=Service,OU=Company,DC=gopas,DC=virtual'
+
+DSACLS $ou /R $user
+
+DSACLS $ou /I:S /G "$($user):GR;;computer"
+DSACLS $ou /I:S /G "$($user):CA;Reset Password;computer"
+DSACLS $ou /I:S /G "$($user):WP;pwdLastSet;computer"
+DSACLS $ou /I:S /G "$($user):WP;Logon Information;computer"
+DSACLS $ou /I:S /G "$($user):WP;description;computer"
+DSACLS $ou /I:S /G "$($user):WP;displayName;computer"
+DSACLS $ou /I:S /G "$($user):WP;sAMAccountName;computer"
+DSACLS $ou /I:S /G "$($user):WP;DNS Host Name Attributes;computer"
+DSACLS $ou /I:S /G "$($user):WP;Account Restrictions;computer"
+DSACLS $ou /I:S /G "$($user):WP;servicePrincipalName;computer"
+DSACLS $ou /I:S /G "$($user):CC;computer;organizationalUnit"
+```
+
+## (2-6) Test Windows can join to the domain
 * Log in to the Windows with computer's user
 * Set DNS 192.168.1.71
 * `Settings` -> `System` -> `About` -> Click `Join a domain`
@@ -198,16 +242,18 @@ A command below can search users `taro`, `jiro`, `hanako`, `ryoko`.
 
 
 
-## (2-6) Test DC whether it can delete users
+## (2-7) Test DC whether it can delete users
 ```
 # samba-tool user delete taro
 # samba-tool user delete jiro
 ```
 
-## (2-7) Test DC whether it can delete groups
+## (2-8) Test DC whether it can delete groups
 ```
 # samba-tool group delete develop
 ```
+
+# Backup
 
 ## (3-1) Backup current data
 Run the command on the container to backup.
@@ -232,6 +278,8 @@ host ~$ docker stop pdc01
 host ~$ docker rm   sdc01
 host ~$ docker rm   pdc01
 ```
+
+# Restore
 
 ## (4-1) Test primary DC can restore its data
 We are going to take a storagtegy [on wiki(Strategies of backup and restore AD)](https://github.com/hobby-labs/samba-ad-container/wiki/Strategies-of-backup-and-restore-AD) and instructions [README.md(Backup and restore)](https://github.com/hobby-labs/samba-ad-container?tab=readme-ov-file#backup-and-restore) to restore primary DC as same name `pdc01` previously.  
