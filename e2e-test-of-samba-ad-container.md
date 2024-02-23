@@ -329,8 +329,13 @@ $ docker exec -e domain_fqdn=${domain_fqdn} \
 
 ## (5-6) Test DC whether it can delete users
 ```
-# samba-tool user delete taro
-# samba-tool user delete jiro
+# samba-tool user delete hanako
+# samba-tool user delete ryoko
+```
+
+## (5-7) Test DC whether it can delete groups
+```
+# samba-tool group delete sales
 ```
 
 # (6) Post process
