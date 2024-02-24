@@ -191,8 +191,9 @@ A command below can search users `taro`, `jiro`, `hanako`, `ryoko`.
 ```
 
 ## (2-5) Delegate joining machines to a domain
-By using `Active Directory Users and Computers`.  
-excerpt from [Delegation/Joining Machines to a Domain](https://wiki.samba.org/index.php/Delegation/Joining_Machines_to_a_Domain))  
+Deletega joining machines to a domain at sales group by using `Active Directory Users and Computers`. Please exchange the name of group `supporters` to `sales` if you will follow the instruction below.
+
+* excerpt from [Delegation/Joining Machines to a Domain](https://wiki.samba.org/index.php/Delegation/Joining_Machines_to_a_Domain))  
 ```
 * Open the Active Directory Users and Computers (ADUC) console as domain administrator.
 * Create a new group supporters.
@@ -213,7 +214,7 @@ excerpt from [Delegation/Joining Machines to a Domain](https://wiki.samba.org/in
 ```
 
 Alternative way, by using PowerShell.  
-excerpt from [How to delegate LDAP permissions to join computers to domain](https://www.sevecek.com/EnglishPages/Lists/Posts/Post.aspx?ID=48))  
+* excerpt from [How to delegate LDAP permissions to join computers to domain](https://www.sevecek.com/EnglishPages/Lists/Posts/Post.aspx?ID=48))  
 ```
 $user = 'gps\SCCM Client Computer Joiners'
 $ou = 'OU=SCCM Test Clients,OU=SCCM,OU=Service,OU=Company,DC=gopas,DC=virtual'
@@ -236,11 +237,12 @@ DSACLS $ou /I:S /G "$($user):CC;computer;organizationalUnit"
 ## (2-6) Test Windows can join to the domain
 * Log in to the Windows with computer's user
 * Set DNS 192.168.1.71
-* `Settings` -> `System` -> `About` -> Click `Join a domain`
-* Enter the name of domain `corp`
-* Enter account name and password(eg. taro, p@ssword1). Then click OK
+* `Settings` -> `System` -> `About` -> `Advanced system settings` -> `Computer Name` tab -> `Change` -> `Domain` radio button in Member of section
+* Enter the name of domain `corp.mysite.example.com` -> `OK`
+* Enter account name and password(eg. taro, p@ssword1). -> `OK`
 
-
+You will see a dialog succeeded in joining a domain.
+Please follow the instructions that the Windows said.
 
 ## (2-7) Test DC whether it can delete users
 ```
@@ -389,6 +391,11 @@ $ docker exec -e domain_fqdn=${domain_fqdn} \
     --gecos=jiro --uid=jiro --uid-number 1002 --gid-number 1001 \
     --home-directory /home/jiro --use-username-as-cn --surname="Tanaka" \
     --given-name="Jiro" --mail-address=jiro@${domain_fqdn} --company="Foo Company."
+```
+
+```
+# samba-tool group addmembers develop taro
+# samba-tool group addmembers develop jiro
 ```
 
 ```
